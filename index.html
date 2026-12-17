@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המשימות שלי</title>
+<meta name="claude:search" content="מערכת אישית לניהול משימות ופגישות בעברית (personal task manager, to-do list, meeting notes). מסך היום מרכז איחורים, משימות ופגישות קרובות. אפשר לנהל משימות לפי תחום ותאריך, לעקוב אחרי דברים שממתינים לאחרים, לכתוב סיכומי פגישות ולהוסיף ליומן.">
+<!--web-->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="apple-mobile-web-app-title" content="המשימות שלי">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<!--/web-->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <button id="install" class="ghost">שמירה במסך הבית</button>
+      <button id="open-guide" class="ghost">מדריך</button>
+      <button id="open-settings" class="ghost">הגדרות</button>
+    </div>
+    <h1 id="h-title">היום</h1>
+    <p id="h-sub"></p>
+    <form id="quick">
+      <input id="q-title" autocomplete="off" aria-label="משימה חדשה" placeholder="מה צריך לעשות?">
+      <button class="go">הוספה</button>
+      <div id="q-due" class="pills" role="group" aria-label="תאריך למשימה החדשה">
+        <button type="button" data-d="0">היום</button><button type="button" data-d="1">מחר</button><button type="button" data-d="">בלי תאריך</button><button type="button" data-d="pick" aria-controls="q-when">תאריך ושעה</button>
+      </div>
+      <div id="q-when" hidden><label>תאריך<input id="q-date" type="date"></label><label>שעה (לא חובה)<input id="q-time" type="time"></label></div>
+    </form>
+  </div>
+</header>
+<nav aria-label="ניווט ראשי"><a href="#today">היום</a><a href="#tasks">משימות</a><a href="#meetings">פגישות</a></nav>
+<p id="notice" role="alert" hidden></p>
+<main class="wrap" id="view"><p class="empty">טוען…</p></main>
+
+<dialog id="sheet" aria-labelledby="s-head">
+  <div class="bar"><h2 id="s-head"></h2><span id="s-state" role="status"></span><button id="s-close" class="go">סיום</button></div>
+  <div id="s-body"></div>
+</dialog>
+
+<dialog id="settings" aria-labelledby="set-h">
+  <div class="bar"><h2 id="set-h">הגדרות</h2><button id="set-close" class="go">סיום</button></div>
+  <div class="form">
+    <h3>תחומים</h3>
+    <div id="areas"></div>
+    <form id="area-add" class="row"><input id="area-new" aria-label="תחום חדש" placeholder="תחום חדש"><button class="soft">הוספה</button></form>
+    <h3>גיבוי</h3>
+    <p class="hint">קובץ אחד עם כל המשימות, הפגישות והסיכומים.</p>
+    <div class="row"><button id="backup" class="soft">הורדת גיבוי</button><label class="soft file">טעינה מגיבוי<input id="restore" type="file" accept=".json"></label></div>
+  </div>
+</dialog>
+
+<dialog id="help" aria-labelledby="help-h">
+  <div class="bar"><h2 id="help-h"></h2><button id="help-close" class="go">סגירה</button></div>
+  <div class="form" id="help-body"></div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="ask-h" class="small">
+  <div class="form"><h2 id="ask-h"></h2><p id="ask-p"></p><div class="row end"><button id="ask-no" class="soft">ביטול</button><button id="ask-ok" class="danger"></button></div></div>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden>ביטול</button></div>
+<script src="js/utils.js"></script>
+<script src="js/platform.js"></script>
+<script src="js/store.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/views.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/help.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
