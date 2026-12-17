@@ -6,7 +6,7 @@
 <title>המשימות שלי</title>
 <meta name="claude:search" content="מערכת אישית לניהול משימות ופגישות בעברית (personal task manager, to-do list, meeting notes). מסך היום מרכז איחורים, משימות ופגישות קרובות. אפשר לנהל משימות לפי תחום ותאריך, לעקוב אחרי דברים שממתינים לאחרים, לכתוב סיכומי פגישות ולהוסיף ליומן.">
 <!--web-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://www.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://www.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f4c5c">
 <meta name="apple-mobile-web-app-title" content="המשימות שלי">
@@ -52,9 +52,14 @@
     <div id="areas"></div>
     <form id="area-add" class="row"><input id="area-new" aria-label="תחום חדש" placeholder="תחום חדש"><button class="soft">הוספה</button></form>
     <h3>גיבוי</h3>
-    <p class="hint">קובץ אחד עם כל המשימות, הפגישות והסיכומים.</p>
-    <div class="row"><button id="backup" class="soft">הורדת גיבוי</button><label class="soft file">טעינה מגיבוי<input id="restore" type="file" accept=".json"></label></div>
+    <p class="hint">קובץ אחד עם כל המשימות, הפגישות, הסיכומים והקבצים המצורפים.</p>
+    <div class="row"><button id="backup" class="soft">הורדת גיבוי</button><label class="soft file">טעינה מגיבוי<input id="restore" type="file" accept=".json,.zip"></label></div>
   </div>
+</dialog>
+
+<dialog id="viewer" aria-labelledby="view-name">
+  <div class="bar"><h2 id="view-name"></h2><button id="view-save" class="soft">שמירה או שיתוף</button><button id="view-close" class="go">סגירה</button></div>
+  <img id="view-img" alt="">
 </dialog>
 
 <dialog id="gcal" aria-labelledby="gcal-h">
@@ -79,6 +84,7 @@
 <script src="js/calendar.js"></script>
 <script src="js/views.js"></script>
 <script src="js/editor.js"></script>
+<script src="js/files.js"></script>
 <script src="js/gcal.js"></script>
 <script src="js/help.js"></script>
 <script src="js/app.js"></script>

@@ -69,16 +69,33 @@ $('areas').addEventListener('click', e => {
   n ? ask('מחיקת תחום', `${n} פריטים ישויכו ל"בלי תחום". הם עצמם לא יימחקו.`, 'מחיקה', go) : go();
 });
 $('area-add').onsubmit = e => { e.preventDefault(); const name = $('area-new').value.trim(); if (!name) return; Store.change('settings/main', { areas: [...Store.areas(), { id: 'a' + newId(), name }] }); $('area-new').value = ''; App.areas(); };
-App.backup = async () => { const ok = await App.save(`גיבוי_משימות_${today()}.json`, JSON.stringify({ app: 'my-tasks', version: 1, items: Object.fromEntries([...Store.tasks(), ...Store.meetings(), ...Store.list('settings')].map(({ key, ...d }) => [key, d])) }, null, 1)); if (ok) { Platform.markBackup(); render(); } };
+App.backup = async () => {
+  const items = Object.fromEntries([...Store.tasks(), ...Store.meetings(), ...Store.list('settings')].map(({ key, ...d }) => [key, d])), json = JSON.stringify({ app: 'my-tasks', version: 1, items }, null, 1);
+  const files = Files.on() ? [...Files.used().values()] : [];
+  let name = `גיבוי_משימות_${today()}.json`, data = json;
+  if (files.length) {
+    toast('מכין גיבוי עם הקבצים…');
+    try {
+      data = await Zip.make([['data.json', async () => new TextEncoder().encode(json)], ...files.map(f => [`files/${f.id}/${str(f.name).replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')}`, async () => { const r = await Files.get(f.id); return r ? new Uint8Array(r.data) : null; }])]);
+      name = name.replace('.json', '.zip');
+    } catch { return toast('הגיבוי לא הצליח. נסה שוב.'); }
+  }
+  if (await App.save(name, data)) { Platform.markBackup(); render(); }
+};
 $('backup').onclick = () => App.backup();
+$('restore').onclick = e => { e.target.value = ''; };
 $('restore').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  let d; try { d = JSON.parse(await f.text()); } catch { d = null; } e.target.value = '';
+  let d, zip = null; try { if (/\.zip$/i.test(f.name) && Files.on()) { zip = await Zip.read(f); d = JSON.parse(new TextDecoder().decode(await zip.get('data.json')())); } else d = JSON.parse(await f.text()); } catch { d = null; }
   const ok = d?.app === 'my-tasks' && d.items && typeof d.items === 'object' ? Object.entries(d.items).filter(([k, v]) => /^(tasks|meetings|settings)\/[\w-]+$/.test(k) && v && typeof v === 'object' && !Array.isArray(v)) : [];
-  if (!ok.length) return toast('זה לא קובץ גיבוי של המערכת');
+  if (!ok.length) { e.target.value = ''; return toast('זה לא קובץ גיבוי של המערכת'); }
   ask('טעינה מגיבוי', `${ok.length} פריטים ייטענו. פריטים קיימים יוחלפו בגרסה שבקובץ, ושום דבר לא יימחק.`, 'טעינה', async () => {
+    if (zip) {
+      const want = new Set(ok.flatMap(([, v]) => Files.list(v)).map(x => x.id)), type = new Map(ok.flatMap(([, v]) => Files.list(v)).map(x => [x.id, str(x.type)]));
+      try { for (const [path, read] of zip) { const id = path.split('/')[1]; if (path.startsWith('files/') && want.has(id)) await Files.put(id, type.get(id), await read()); } } catch { return toast('הקבצים המצורפים לא נטענו. ייתכן שאין מספיק מקום במכשיר.'); }
+    }
     for (const [k, v] of ok) { Store.change(k, v, 60000); await Store.flush(k); }
-    App.areas(); toast('הגיבוי נטען');
+    $('restore').value = ''; App.areas(); toast('הגיבוי נטען');
   });
 };
 
@@ -102,9 +119,10 @@ async function start(kept) {
   use('downloads').then(d => { App.downloads = d; $('backup').hidden = !d; if ($('sheet').open) Editor.cal(); });
   const db = await use('db');
   if (!db) { clearTimeout(slow); $('view').innerHTML = `<p class="empty">${Platform.inClaude ? 'כדי לראות את המשימות צריך להתחבר לחשבון Claude.' : 'הדפדפן חוסם שמירת נתונים. נסה לפתוח שלא בגלישה פרטית.'}</p>`; return; }
-  let reopened = false;
+  let reopened = false, cleaned = false;
   Store.connect(db, cached => {
     if (!cached) { clearTimeout(slow); if ($('notice').textContent.startsWith('אין חיבור')) notice(''); }
+    if (!cleaned && Files.on()) { cleaned = true; setTimeout(() => Files.clean(), 5000); }
     if (fromGoogle && !reopened) { reopened = true; GCal.open(); }
     if (kept?.ed && !reopened) { reopened = true; Editor.open(kept.ed[0], kept.ed[1], kept.ed[2]); }
   }, () => { clearTimeout(slow); notice('החיבור נותק. יש לפתוח את הדף מחדש.'); });

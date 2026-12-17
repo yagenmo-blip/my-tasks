@@ -7,6 +7,7 @@ const byMeet = (a, b) => (str(a.date) + str(a.time)).localeCompare(str(b.date) +
 const sec = (title, rows, cls = '') => rows.length ? `<section class="sec ${cls}"><h2>${title} <small>${rows.length}</small></h2>${rows.join('')}</section>` : '';
 const pill = (act, val, text, on) => `<button data-act="${act}" data-v="${esc(val)}" data-fk="${act}-${esc(val)}" aria-pressed="${on}">${esc(text)}</button>`;
 
+const filesN = o => Files.list(o).length === 1 ? 'קובץ אחד' : Files.list(o).length + ' קבצים';
 function taskRow(t) {
   const now = today(), done = t.status === 'done', bits = [], subs = Array.isArray(t.subs) ? t.subs : [];
   if (done) { if (t.doneAt) bits.push('הושלמה ' + esc(dayName(iso(new Date(t.doneAt))))); }
@@ -14,6 +15,7 @@ function taskRow(t) {
   if (t.status === 'waiting') bits.push('ממתין ל' + esc(t.waitFor || 'תשובה') + (isDate(t.checkOn) ? `, לבדוק ${esc(dayName(t.checkOn))}` : ''));
   if (Store.areaName(t.area)) bits.push(esc(Store.areaName(t.area)));
   if (subs.length) bits.push(`${subs.filter(s => s.d).length} מתוך ${subs.length} שלבים`);
+  if (Files.list(t).length) bits.push(filesN(t));
   const m = t.meetingId && Store.get('meetings/' + t.meetingId); if (m) bits.push('מפגישה: ' + esc(m.title));
   const star = t.star === now;
   return `<div class="item ${done ? 'done' : ''} ${t.high && !done ? 'hi' : ''}">
@@ -25,6 +27,7 @@ function meetRow(m) {
   const n = Store.tasks().filter(t => t.meetingId === m.key.split('/')[1] && t.status !== 'done').length;
   const near = m.date === today() || m.date === addDays(today(), 1), links = placeLinks(m.place); // ניווט מהרשימה: להיום ולמחר
   const bits = [m.people, m.place].filter(Boolean).map(esc);
+  if (Files.list(m).length) bits.push(filesN(m));
   if (n) bits.push(n === 1 ? 'משימה פתוחה אחת' : n + ' משימות פתוחות');
   return `<div class="item"><div class="when">${isTime(m.time) ? m.time : ''}<small>${esc(dayName(m.date)) || 'בלי תאריך'}</small></div>
     <button class="main" data-act="open" data-key="${esc(m.key)}" data-fk="o-${esc(m.key)}"><b>${esc(m.title)}</b>${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</button></div>${near && links ? `<div class="row go-row">${links}</div>` : ''}`;
@@ -54,7 +57,7 @@ function tasksView() {
   const now = today(), q = ui.q.toLowerCase(), all = Store.tasks();
   const n = { open: all.filter(isOpen).length, waiting: all.filter(t => t.status === 'waiting').length, done: all.filter(t => t.status === 'done').length };
   $('h-sub').textContent = `${n.open} פתוחות · ${n.waiting} ממתינות לאחרים`;
-  const ts = all.filter(t => (q || (ui.tab === 'open' ? isOpen(t) : t.status === ui.tab)) && (!ui.area || t.area === ui.area) && (!q || [t.title, t.notes, t.waitFor, ...(t.subs || []).map(s => s.t)].some(x => str(x).toLowerCase().includes(q)))).sort(byDue);
+  const ts = all.filter(t => (q || (ui.tab === 'open' ? isOpen(t) : t.status === ui.tab)) && (!ui.area || t.area === ui.area) && (!q || [t.title, t.notes, t.waitFor, ...(t.subs || []).map(s => s.t), ...Files.list(t).map(f => f.name)].some(x => str(x).toLowerCase().includes(q)))).sort(byDue);
   let body;
   if (q) body = sec('תוצאות חיפוש', ts.map(taskRow));
   else if (ui.tab === 'done') { ts.sort((a, b) => str(b.doneAt).localeCompare(str(a.doneAt))); body = sec('הושלמו', ts.slice(0, ui.doneMax).map(taskRow)) + (ts.length > ui.doneMax ? '<button class="soft more" data-act="more">הצגת עוד</button>' : ''); }
@@ -74,7 +77,7 @@ function meetingsView() {
   const bump = p => names.set(p, (names.get(p) || 0) + 1);
   ms.forEach(m => people(m.people).forEach(bump)); ts.forEach(t => { if (t.status === 'waiting' && str(t.waitFor).trim()) bump(t.waitFor.trim()); });
   let body;
-  if (q) body = sec('תוצאות חיפוש', ms.filter(m => [m.title, m.people, m.agenda, m.summary, m.decisions].some(x => str(x).toLowerCase().includes(q))).reverse().map(meetRow)) || '<p class="empty">לא נמצאו פגישות.</p>';
+  if (q) body = sec('תוצאות חיפוש', ms.filter(m => [m.title, m.people, m.agenda, m.summary, m.decisions, ...Files.list(m).map(f => f.name)].some(x => str(x).toLowerCase().includes(q))).reverse().map(meetRow)) || '<p class="empty">לא נמצאו פגישות.</p>';
   else if (ui.mtab === 'people') {
     if (!names.has(ui.person)) ui.person = '';
     const p = ui.person, mine = ms.filter(m => people(m.people).includes(p)), ids = new Set(mine.map(m => m.key.split('/')[1]));

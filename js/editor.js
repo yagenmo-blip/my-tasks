@@ -16,7 +16,7 @@ const Editor = {
     const meet = key.startsWith('meetings/');
     $('s-head').textContent = draft ? (meet ? 'פגישה חדשה' : 'משימה חדשה') : meet ? 'פגישה' : 'משימה';
     $('s-body').innerHTML = `<div class="form">${meet ? this.meeting() : this.task()}</div>`;
-    this.subs(); this.actions(); this.cal(); this.state();
+    this.subs(); this.actions(); Files.draw(); this.cal(); this.state();
     if (!$('sheet').open) $('sheet').showModal();
     $('sheet').scrollTop = 0;
     if (draft) $('f-title').focus(); else $('s-close').focus();
@@ -33,7 +33,7 @@ const Editor = {
       <label class="row"><input type="checkbox" class="tick" id="f-wait" ${w ? 'checked' : ''}> ממתין למישהו אחר</label></div>
       <div class="two" id="waitbox" ${w ? '' : 'hidden'}>${this.inp('waitFor', 'ממתין ל')}${this.inp('checkOn', 'לבדוק שוב ב', 'date')}</div>
       <h3>שלבים</h3><div id="subs"></div><form class="row" id="sub-add"><input id="sub-new" aria-label="שלב חדש" placeholder="שלב חדש"><button class="soft">הוספה</button></form>`
-      + this.area('notes', 'הערות') + (m ? `<button class="soft" id="to-meeting">מתוך הפגישה: ${esc(m.title)}</button>` : '')
+      + this.area('notes', 'הערות') + Files.html() + (m ? `<button class="soft" id="to-meeting">מתוך הפגישה: ${esc(m.title)}</button>` : '')
       + '<div class="cal" id="cal"></div><button class="x" id="del">מחיקת המשימה</button>';
   },
   meeting() {
@@ -42,7 +42,7 @@ const Editor = {
       + this.inp('people', 'משתתפים (מופרדים בפסיק)') + `${this.inp('place', 'כתובת, או קישור לפגישה מקוונת', 'text', 'placeholder="רחוב, מספר ועיר"')}<div class="row" id="nav-links"></div>${this.areaSel()}` + '<div class="cal" id="cal"></div>'
       + this.area('agenda', 'לפני הפגישה: על מה צריך לדבר') + this.area('summary', 'סיכום') + this.area('decisions', 'מה הוחלט')
       + `<h3>משימות המשך</h3><p class="hint">כל משימה נכנסת גם לרשימת המשימות שלך.</p><div id="actions"></div>
-      <form id="act-add" class="form" style="padding:0"><input id="act-new" aria-label="משימת המשך" placeholder="מה צריך לעשות?"><div class="two"><label class="f">עד<input id="act-due" type="date"></label><label class="f">באחריות מישהו אחר?<input id="act-who" placeholder="שם, או להשאיר ריק"></label></div><button class="soft">הוספת משימה</button></form>
+      <form id="act-add" class="form" style="padding:0"><input id="act-new" aria-label="משימת המשך" placeholder="מה צריך לעשות?"><div class="two"><label class="f">עד<input id="act-due" type="date"></label><label class="f">באחריות מישהו אחר?<input id="act-who" placeholder="שם, או להשאיר ריק"></label></div><button class="soft">הוספת משימה</button></form>${Files.html()}
       <button class="x" id="del">מחיקת הפגישה</button>`;
   },
   subs() {
@@ -66,7 +66,7 @@ const Editor = {
   },
   close() {
     const d = this.draft;
-    if (d) { const has = ['notes', 'due', 'date', 'people', 'agenda', 'summary', 'decisions', 'waitFor', 'place'].some(f => str(d[f]).trim() && !(f === 'date' && d.date === today())) || d.subs?.length; if (has) this.commit('ללא כותרת'); }
+    if (d) { const has = ['notes', 'due', 'date', 'people', 'agenda', 'summary', 'decisions', 'waitFor', 'place'].some(f => str(d[f]).trim() && !(f === 'date' && d.date === today())) || d.subs?.length || d.files?.length; if (has) this.commit('ללא כותרת'); }
     this.draft = null;
     if (Store.pending.has(this.key)) Store.flush(this.key);
     const b = this.back; this.back = null;

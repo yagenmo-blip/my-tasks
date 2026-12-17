@@ -34,8 +34,8 @@ const Platform = {
     };
   },
   async saveFile({ filename, data }) {
-    const type = filename.endsWith('.ics') ? 'text/calendar' : 'application/json';
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type + ';charset=utf-8' })); a.download = filename;
+    const type = data instanceof Blob ? data.type : filename.endsWith('.ics') ? 'text/calendar' : 'application/json';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: data instanceof Blob ? type : type + ';charset=utf-8' })); a.download = filename;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   },
   backupDays() { // כמה ימים עברו מהגיבוי האחרון, רק כשהנתונים שמורים במכשיר
