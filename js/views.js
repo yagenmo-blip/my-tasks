@@ -84,7 +84,7 @@ function meetingsView() {
         : '<p class="empty">בחר אדם כדי לראות מה סוכם איתו ומה עוד פתוח.</p>');
   } else body = ui.mtab === 'next' ? sec('פגישות קרובות', next.map(meetRow)) || '<p class="empty">אין פגישות קרובות.</p>' : sec('פגישות שהיו', past.map(meetRow)) || '<p class="empty">עוד אין פגישות שהיו.</p>';
   return `<div class="tools"><input type="search" id="m-q" data-fk="m-q" value="${esc(ui.mq)}" placeholder="חיפוש בפגישות ובסיכומים" aria-label="חיפוש בפגישות">
-    <button class="go" data-act="new-meeting" data-fk="nm">פגישה חדשה</button>
+    <button class="go" data-act="new-meeting" data-fk="nm">פגישה חדשה</button>${GCal.on() ? '<button class="soft" data-act="gcal" data-fk="gc" style="grid-column:1/-1;justify-self:start">ייבוא מיומן Google</button>' : ''}
     <div class="pills wide">${[['next', 'קרובות'], ['past', 'היו'], ['people', 'לפי אדם']].map(([v, x]) => pill('mtab', v, x, !q && ui.mtab === v)).join('')}</div></div>` + body;
 }
 

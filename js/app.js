@@ -32,6 +32,7 @@ $('view').addEventListener('click', e => {
   if (act === 'open') return Editor.open(key);
   if (act === 'star') return App.star(key);
   if (act === 'new-meeting') return Editor.open('meetings/' + newId(), App.blankMeeting());
+  if (act === 'gcal') return GCal.open();
   if (act === 'backup') return App.backup();
   if (act === 'more') ui.doneMax += 50;
   if (act === 'tab') { ui.tab = v; ui.q = ''; }
@@ -93,6 +94,7 @@ async function start(kept) {
   if (kept?.pending) for (const [k, v, isNew] of kept.pending) { Store.pending.set(k, v); if (isNew) Store.fresh.add(k); }
   if (kept?.ui) Object.assign(ui, kept.ui);
   $('q-title').value = str(kept?.quick);
+  const fromGoogle = GCal.takeReturn();
   App.go();
   if (kept?.when) { [App.qd, $('q-date').value, $('q-time').value] = kept.when; App.pills(); }
   const slow = setTimeout(() => { if (!Store.ready) $('view').innerHTML = '<p class="empty">עדיין לא ניתן להגיע לנתונים. בדוק את החיבור לאינטרנט ושאתה מחובר לחשבון Claude.</p>'; else notice('אין חיבור כרגע. ייתכן שהרשימה לא מעודכנת.'); }, 10000);
@@ -103,6 +105,7 @@ async function start(kept) {
   let reopened = false;
   Store.connect(db, cached => {
     if (!cached) { clearTimeout(slow); if ($('notice').textContent.startsWith('אין חיבור')) notice(''); }
+    if (fromGoogle && !reopened) { reopened = true; GCal.open(); }
     if (kept?.ed && !reopened) { reopened = true; Editor.open(kept.ed[0], kept.ed[1], kept.ed[2]); }
   }, () => { clearTimeout(slow); notice('החיבור נותק. יש לפתוח את הדף מחדש.'); });
 }

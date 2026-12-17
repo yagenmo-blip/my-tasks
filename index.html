@@ -6,7 +6,7 @@
 <title>המשימות שלי</title>
 <meta name="claude:search" content="מערכת אישית לניהול משימות ופגישות בעברית (personal task manager, to-do list, meeting notes). מסך היום מרכז איחורים, משימות ופגישות קרובות. אפשר לנהל משימות לפי תחום ותאריך, לעקוב אחרי דברים שממתינים לאחרים, לכתוב סיכומי פגישות ולהוסיף ליומן.">
 <!--web-->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://www.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f4c5c">
 <meta name="apple-mobile-web-app-title" content="המשימות שלי">
@@ -57,6 +57,12 @@
   </div>
 </dialog>
 
+<dialog id="gcal" aria-labelledby="gcal-h">
+  <div class="bar"><h2 id="gcal-h">ייבוא מיומן Google</h2><button id="gcal-close" class="soft">סגירה</button></div>
+  <div class="form" id="gcal-body"></div>
+  <div class="foot"><button id="gcal-save" class="go" hidden></button></div>
+</dialog>
+
 <dialog id="help" aria-labelledby="help-h">
   <div class="bar"><h2 id="help-h"></h2><button id="help-close" class="go">סגירה</button></div>
   <div class="form" id="help-body"></div>
@@ -73,6 +79,7 @@
 <script src="js/calendar.js"></script>
 <script src="js/views.js"></script>
 <script src="js/editor.js"></script>
+<script src="js/gcal.js"></script>
 <script src="js/help.js"></script>
 <script src="js/app.js"></script>
 </body>
