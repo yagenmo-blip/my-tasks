@@ -38,7 +38,11 @@ header .pills button[aria-pressed=true]{background:#fff;color:#0f4c5c;box-shadow
 
 #q-when{grid-column:1/-1;order:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:440px}
 #q-when label{display:grid;gap:2px;font-size:15px;font-weight:600}
-#q-when input{width:100%;min-height:48px;border:0;border-radius:10px;padding:0 12px;background:#fff;color:#14252b;color-scheme:light;font-size:17px;font-weight:400}
+.pick-box{position:relative;display:block}
+.pick-box:has(.blank:not(:focus))::before{content:attr(data-empty);position:absolute;inset:0 42px 0 12px;display:flex;align-items:center;color:#5a6f76;font-size:17px;font-weight:400;pointer-events:none}
+#q-when .blank:not(:focus)::-webkit-datetime-edit{opacity:0}
+@media(max-width:600px){#q-when{grid-template-columns:minmax(0,1fr);max-width:none}#q-when label{grid-template-columns:64px minmax(0,1fr);align-items:center}}
+#q-when input{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;margin:0;text-align:start;width:100%;min-height:48px;border:0;border-radius:10px;padding:0 12px;background:#fff;color:#14252b;color-scheme:light;font-size:17px;font-weight:400}
 
 nav{position:fixed;inset:auto 0 0;z-index:5;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav a{flex:1;min-height:58px;display:grid;place-items:center;text-decoration:none;color:var(--mute);font-weight:700;border-top:4px solid transparent}

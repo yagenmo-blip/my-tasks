@@ -18,7 +18,8 @@ const App = {
   async save(filename, data) {
     try { await this.downloads.save({ filename, data }); return true; } catch (e) { if (e?.code !== 'declined') toast(e?.code === 'host_unavailable' ? 'האפליקציה לא יכולה לשמור קבצים. פתח את הדף בדפדפן.' : 'הקובץ לא נשמר. נסה שוב.'); }
   },
-  pills() { $('q-due').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === this.qd)); $('q-when').hidden = this.qd !== 'pick'; },
+  pills() { $('q-due').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === this.qd)); $('q-when').hidden = this.qd !== 'pick'; this.blank(); },
+  blank() { ['q-date', 'q-time'].forEach(i => $(i).classList.toggle('blank', !$(i).value)); }, // שדה ריק מציג "בחר שעה", כי באייפון הוא נראה ריק לגמרי
   go() { const v = location.hash.slice(1); ui.view = ['today', 'tasks', 'meetings'].includes(v) ? v : 'today'; this.qd = ui.view === 'tasks' ? '' : '0'; this.pills(); render(); },
   areas() {
     $('areas').innerHTML = Store.areas().map(a => `<div class="line"><input type="text" data-area="${esc(a.id)}" value="${esc(a.name)}" aria-label="שם התחום"><button class="x" data-areax="${esc(a.id)}" aria-label="מחיקת התחום ${esc(a.name)}">מחיקה</button></div>`).join('');
@@ -45,7 +46,10 @@ $('view').addEventListener('input', e => {
   if (e.target.id === 't-q') ui.q = e.target.value; else if (e.target.id === 'm-q') ui.mq = e.target.value; else return;
   if (!e.isComposing) render();
 });
-$('q-due').onclick = e => { const b = e.target.closest('button'); if (!b) return; App.qd = b.dataset.d; App.pills(); if (App.qd === 'pick') { if (!$('q-date').value) $('q-date').value = today(); $('q-date').focus(); } };
+$('q-due').onclick = e => { const b = e.target.closest('button'); if (!b) return; App.qd = b.dataset.d; App.pills(); if (App.qd === 'pick') { if (!$('q-date').value) $('q-date').value = today(); App.blank(); } };
+$('q-when').addEventListener('input', () => App.blank());
+$('q-when').addEventListener('change', () => App.blank());
+$('q-when').addEventListener('click', e => { if (e.target.matches('input')) try { e.target.showPicker(); } catch {} });
 $('quick').onsubmit = e => {
   e.preventDefault();
   const title = $('q-title').value.trim(); if (!title) return $('q-title').focus();
@@ -53,7 +57,7 @@ $('quick').onsubmit = e => {
   const pick = App.qd === 'pick', time = pick ? $('q-time').value : '';
   const due = pick ? $('q-date').value || (time ? today() : '') : App.qd === '' ? '' : addDays(today(), Number(App.qd)), area = ui.view === 'tasks' ? ui.area : '';
   Store.create('tasks/' + newId(), { ...App.blankTask(), title, due, time, area });
-  $('q-title').value = ''; $('q-time').value = ''; $('q-title').focus();
+  $('q-title').value = ''; $('q-time').value = ''; App.blank(); $('q-title').focus();
   toast('נוספה: ' + (due ? dayName(due) + (time ? ' בשעה ' + time : '') : 'בלי תאריך'));
 };
 

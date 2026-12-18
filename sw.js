@@ -1,5 +1,5 @@
 // מאפשר לפתוח את האפליקציה גם בלי אינטרנט. כשיש רשת, תמיד נטענת הגרסה החדשה.
-const CACHE = 'my-tasks-v3';
+const CACHE = 'my-tasks-v4';
 const FILES = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'fonts/assistant-hebrew.woff2', 'fonts/assistant-latin.woff2', 'icons/icon-192.png', 'icons/icon-180.png',
   ...['utils', 'platform', 'store', 'calendar', 'views', 'editor', 'files', 'gcal', 'help', 'app'].map(n => `js/${n}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
